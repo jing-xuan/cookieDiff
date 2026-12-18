@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sigmar&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Match</title>
+</head>
+<style>
+
+.cookie {
+    position: absolute;
+    width: 24%;
+    aspect-ratio: 1;
+    translate: -50% -50%;     /* centres the cookie on its left/top point */
+  padding: 0;
+  border: none;
+  background: none;          /* removes the grey button look */
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;   /* no flash on phones */
+}
+
+.cookie img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;       /* keeps the cookie's proportions */
+  display: block;
+  pointer-events: none;      /* the button receives the tap, not the image */
+  user-select: none;
+}
+
+.cookie:nth-child(1) { left: 50%; top: 50%; }
+.cookie:nth-child(2) { left: 50%; top: 19%; }
+.cookie:nth-child(3) { left: 81%; top: 50%; }
+.cookie:nth-child(4) { left: 50%; top: 81%; }
+.cookie:nth-child(5) { left: 19%; top: 50%; }
+
+.card {
+    --size: min(94vw, 43dvh);
+    width: var(--size);
+    height: var(--size);
+    box-sizing: border-box;     /* border counts towards the size */
+    aspect-ratio: 1;
+    position: relative;
+    border-radius: 50%;
+    border: 10px solid #9a9da1;              /* raised rim */
+    background: linear-gradient(135deg, #d9dbde, #a2a4a8 50%, #a9abad);
+    box-shadow:
+    inset 0 4px 10px rgb(0 0 0 / 35%),     /* depth inside the tray */
+    0 6px 14px rgb(0 0 0 / 30%);           /* shadow on the table */
+}
+
+body {
+    background:
+    radial-gradient(circle at 50% 30%, rgb(255 255 255 / 18%), transparent 60%),  /* soft light */
+    repeating-conic-gradient(rgb(255 255 255 / 6%) 0% 25%, transparent 0% 50%)
+      0 0 / 180px 180px,                                                           /* checkered pattern */
+    linear-gradient(160deg, #4d1e1e, #301919);                                    /* green base */
+    background-attachment: fixed;   /* stays put if the page ever scrolls */
+    margin: 0;
+}
+
+.board {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;     /* portrait: one above the other */
+    justify-content: center;
+    align-items: center;
+    gap: 2vmin;
+    height: 100dvh;             /* visible height, allowing for mobile toolbars */
+    padding-top: 8dvh;
+}
+
+@media (orientation: landscape) {
+    .board { flex-direction: row; }
+    .card  { --size: min(47vw, 80dvh); }
+}
+
+.lives {
+  position: fixed;
+  top: 1dvh;
+  left: 50%;
+  translate: -50% 0;          /* centres it exactly */
+  height: 6dvh;
+  padding: 0 2.5dvh;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font: bold 3dvh system-ui, sans-serif;
+  z-index: 10;                /* stays above the trays */
+  color: white;
+}
+
+#lives-count {
+  color: red;
+ }
+
+.screen {
+    position: fixed;
+    inset: 0;                   /* covers the whole page */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    background: rgb(20 60 40 / 92%);
+    color: white;
+    font-family: system-ui, sans-serif;
+    z-index: 20;                /* above the lives counter */
+}
+
+.screen[hidden] {
+    display: none;              /* otherwise display: flex overrides hidden */
+}
+
+.screen button {
+    font-size: 1.5rem;
+    padding: 0.6em 2em;
+    margin-top: 1em;
+    border: none;
+    border-radius: 999px;
+    background: #b22222;
+    color: white;
+    cursor: pointer;
+    font-family: "Itim", cursive;
+}
+
+.title-text {
+    font-family: "Sigmar", sans-serif;
+    font-size: 6rem;
+    margin: 0.5em 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.subtitle-text {
+    font-family: "Itim", cursive;
+}
+
+.card.leaving-left {
+    animation: tray-out-left 0.35s ease-in forwards;
+}
+
+.card.leaving-right {
+    animation: tray-out-right 0.35s ease-in forwards;
+}
+
+.card.entering-left {
+    animation: tray-in-left 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.0);
+}
+
+.card.entering-right {
+    animation: tray-in-right 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.0);
+}
+
+@keyframes tray-out-left {
+    to { transform: translateX(-120vw) rotate(-12deg); opacity: 0; }
+}
+
+@keyframes tray-out-right {
+    to { transform: translateX(120vw) rotate(12deg); opacity: 0; }
+}
+
+@keyframes tray-in-right {
+    from { transform: translateX(120vw) rotate(12deg); opacity: 0; }
+}
+
+@keyframes tray-in-left {
+    from { transform: translateX(-120vw) rotate(-12deg); opacity: 0; }
+}
+
+</style>
+<body>
+    <div id="start-screen" class="screen">
+        <h1 class = "title-text">Cookie Match</h1>
+        <h1 class = "subtitle-text">Tap the cookie that appears on both trays.</h1>
+        <button id="start-button" onclick="startGame()">Start</button>
+    </div>
+
+    <div id="end-screen" class="screen" hidden>
+        <h1 id="end-title" class = "title-text">Game over!</h1>
+        <h1 class = "subtitle-text">Score: <span id="final-score">0</span></h1>
+        <button id="restart-button" onclick="startGame()">Play again</button>
+    </div>
+    <main class="board">
+        <div class="lives">
+            Lives:<span id="lives-count">3</span>
+            &nbsp;|&nbsp;
+            Time: <span id="time-left">60</span>
+            &nbsp;|&nbsp;
+            Score: <span id="score">0</span>
+        </div>
+        <div id="card1" class="card">
+        </div>
+        <div id="card2" class="card">
+            <button class = "cookie" onclick = "checkAnswer(this)">1</button>
+            <button class = "cookie" onclick = "checkAnswer(this)">2</button> 
+            <button class = "cookie" onclick = "checkAnswer(this)">3</button>
+            <button class = "cookie" onclick = "checkAnswer(this)">4</button> 
+            <button class = "cookie" onclick = "checkAnswer(this)">5</button> 
+        </div>
+    </main> 
+</body>
+</html>
